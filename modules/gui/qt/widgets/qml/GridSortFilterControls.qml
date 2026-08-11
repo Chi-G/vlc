@@ -9,7 +9,7 @@ NavigableRow {
     id: root
 
     spacing: VLCStyle.margin_normal
-    enabled: gridListBtn.visible || sortControl.visible || searchBox.visible
+    enabled: gridListBtn.visible || sortControl.visible || searchBox.visible || filterBtn.visible
 
     property SortMenu sortMenu: null
     required property SortCtx sort
@@ -74,6 +74,37 @@ NavigableRow {
             target: root.search
             function onAskShow() {
                 searchBox.expandAndFocus()
+            }
+        }
+    }
+
+    IconToolButton {
+        id: filterBtn
+
+        visible: true
+        enabled: visible
+        width: VLCStyle.bannerButton_width
+        height: VLCStyle.bannerButton_height
+        font.pixelSize: VLCStyle.icon_banner
+        text: VLCIcons.effect_filter
+        description: qsTr("Filter Options")
+
+        onClicked: {
+            if (filterPopup.visible)
+                filterPopup.close()
+            else
+                filterPopup.open()
+        }
+    }
+
+    Loader {
+        id: filterPopupLoader
+        active: filterBtn.visible
+        sourceComponent: Component {
+            VLC.MediaLibrary.SearchFilterPopup {
+                id: filterPopup
+                y: filterBtn.height + VLCStyle.margin_small
+                x: filterBtn.x - width + filterBtn.width
             }
         }
     }

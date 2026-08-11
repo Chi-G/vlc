@@ -25,7 +25,7 @@
  *****************************************************************************/
 
 #ifndef VLC_MEDIA_LIBRARY_H
-# define VLC_MEDIA_LIBRARY_H
+# define VLC_MEDIA_LIBRARY_H 
 
 #include <assert.h>
 #include <vlc_common.h>
@@ -456,6 +456,11 @@ typedef struct vlc_ml_query_params_t
     bool b_desc;
     bool b_favorite_only;
     bool b_public_only;
+    uint64_t i_min_size;
+    uint64_t i_max_size;
+    time_t i_modified_after;
+    time_t i_modified_before;
+    vlc_ml_media_type_t i_media_type_filter;
 } vlc_ml_query_params_t;
 
 enum vlc_ml_get_queries
@@ -1030,8 +1035,9 @@ static inline vlc_ml_query_params_t vlc_ml_query_params_create(void)
 #ifdef __cplusplus
     vlc_ml_query_params_t ret = { };
     ret.i_sort = VLC_ML_SORTING_DEFAULT;
+    ret.i_media_type_filter = VLC_ML_MEDIA_TYPE_UNKNOWN;
 #else
-    vlc_ml_query_params_t ret = { .i_sort = VLC_ML_SORTING_DEFAULT };
+    vlc_ml_query_params_t ret = { .i_sort = VLC_ML_SORTING_DEFAULT, .i_media_type_filter = VLC_ML_MEDIA_TYPE_UNKNOWN };
 #endif
     return ret;
 }

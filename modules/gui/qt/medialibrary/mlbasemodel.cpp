@@ -475,6 +475,51 @@ void MLBaseModel::setFavoriteOnly(const bool favoriteOnly)
     emit favoriteOnlyChanged();
 }
 
+void MLBaseModel::setSizeFilterMin(quint64 val)
+{
+    if (m_sizeFilterMin == val)
+        return;
+    m_sizeFilterMin = val;
+    emit resetRequested();
+    emit sizeFilterMinChanged();
+}
+
+void MLBaseModel::setSizeFilterMax(quint64 val)
+{
+    if (m_sizeFilterMax == val)
+        return;
+    m_sizeFilterMax = val;
+    emit resetRequested();
+    emit sizeFilterMaxChanged();
+}
+
+void MLBaseModel::setDateFilterStart(qint64 val)
+{
+    if (m_dateFilterStart == val)
+        return;
+    m_dateFilterStart = val;
+    emit resetRequested();
+    emit dateFilterStartChanged();
+}
+
+void MLBaseModel::setDateFilterEnd(qint64 val)
+{
+    if (m_dateFilterEnd == val)
+        return;
+    m_dateFilterEnd = val;
+    emit resetRequested();
+    emit dateFilterEndChanged();
+}
+
+void MLBaseModel::setTypeFilter(int val)
+{
+    if (m_typeFilter == val)
+        return;
+    m_typeFilter = val;
+    emit resetRequested();
+    emit typeFilterChanged();
+}
+
 MLItem *MLBaseModel::item(int signedidx) const
 {
     Q_D(const MLBaseModel);
@@ -753,12 +798,18 @@ size_t MLListCacheLoader::loadItemByIdTask(MLItemId itemId, std::function<void (
         });
 }
 
-MLListCacheLoader::MLOp::MLOp(MLItemId parentId, QString searchPattern, vlc_ml_sorting_criteria_t sort, bool sort_desc, bool fav_only)
+MLListCacheLoader::MLOp::MLOp(MLItemId parentId, QString searchPattern, vlc_ml_sorting_criteria_t sort, bool sort_desc, bool fav_only,
+                              uint64_t minSize, uint64_t maxSize, time_t modifiedAfter, time_t modifiedBefore, vlc_ml_media_type_t mediaTypeFilter)
     : m_parent(parentId)
     , m_searchPattern(searchPattern.toUtf8())
     , m_sort(sort)
     , m_sortDesc(sort_desc)
     , m_favoriteOnly(fav_only)
+    , m_minSize(minSize)
+    , m_maxSize(maxSize)
+    , m_modifiedAfter(modifiedAfter)
+    , m_modifiedBefore(modifiedBefore)
+    , m_mediaTypeFilter(mediaTypeFilter)
 {
 }
 
@@ -772,5 +823,10 @@ vlc_ml_query_params_t MLListCacheLoader::MLOp::getQueryParams(size_t offset, siz
     params.i_sort = m_sort;
     params.b_desc = m_sortDesc;
     params.b_favorite_only = m_favoriteOnly;
+    params.i_min_size = m_minSize;
+    params.i_max_size = m_maxSize;
+    params.i_modified_after = m_modifiedAfter;
+    params.i_modified_before = m_modifiedBefore;
+    params.i_media_type_filter = m_mediaTypeFilter;
     return params;
 }

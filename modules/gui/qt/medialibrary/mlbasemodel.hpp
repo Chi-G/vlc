@@ -56,6 +56,12 @@ class MLBaseModel : public BaseModel
 
     Q_PROPERTY(bool favoriteOnly READ getFavoriteOnly WRITE setFavoriteOnly NOTIFY favoriteOnlyChanged FINAL)
 
+    Q_PROPERTY(quint64 sizeFilterMin READ sizeFilterMin WRITE setSizeFilterMin NOTIFY sizeFilterMinChanged FINAL)
+    Q_PROPERTY(quint64 sizeFilterMax READ sizeFilterMax WRITE setSizeFilterMax NOTIFY sizeFilterMaxChanged FINAL)
+    Q_PROPERTY(qint64 dateFilterStart READ dateFilterStart WRITE setDateFilterStart NOTIFY dateFilterStartChanged FINAL)
+    Q_PROPERTY(qint64 dateFilterEnd READ dateFilterEnd WRITE setDateFilterEnd NOTIFY dateFilterEndChanged FINAL)
+    Q_PROPERTY(int typeFilter READ typeFilter WRITE setTypeFilter NOTIFY typeFilterChanged FINAL)
+
 public:
     explicit MLBaseModel(QObject *parent = nullptr);
 
@@ -103,6 +109,23 @@ public:
     bool getFavoriteOnly() const;
     void setFavoriteOnly(const bool favoriteOnly);
 
+    quint64 sizeFilterMin() const { return m_sizeFilterMin; }
+    void setSizeFilterMin(quint64 val);
+
+    quint64 sizeFilterMax() const { return m_sizeFilterMax; }
+    void setSizeFilterMax(quint64 val);
+
+    qint64 dateFilterStart() const { return m_dateFilterStart; }
+    void setDateFilterStart(qint64 val);
+
+    qint64 dateFilterEnd() const { return m_dateFilterEnd; }
+    void setDateFilterEnd(qint64 val);
+
+    int typeFilter() const { return m_typeFilter; }
+    void setTypeFilter(int val);
+
+    vlc_ml_media_type_t typeFilterEnum() const { return static_cast<vlc_ml_media_type_t>(m_typeFilter); }
+
     Q_INVOKABLE void addAndPlay(const QModelIndexList &list, const QStringList &options = {});
 
     vlc_ml_sorting_criteria_t getMLSortingCriteria() const;
@@ -111,6 +134,11 @@ signals:
     void parentIdChanged();
     void mlChanged();
     void favoriteOnlyChanged();
+    void sizeFilterMinChanged();
+    void sizeFilterMaxChanged();
+    void dateFilterStartChanged();
+    void dateFilterEndChanged();
+    void typeFilterChanged();
 
 protected:
     virtual std::unique_ptr<MLListCacheLoader> createMLLoader() const  = 0;
@@ -161,6 +189,11 @@ protected:
 
     MediaLib* m_mediaLib = nullptr;
     bool m_favoriteOnly = false;
+    quint64 m_sizeFilterMin = 0;
+    quint64 m_sizeFilterMax = 0;
+    qint64 m_dateFilterStart = 0;
+    qint64 m_dateFilterEnd = 0;
+    int m_typeFilter = 0;
     vlc_ml_sorting_criteria_t m_mlSortingCriteria = VLC_ML_SORTING_DEFAULT;
     std::unique_ptr<vlc_ml_event_callback_t,
                     std::function<void(vlc_ml_event_callback_t*)>> m_ml_event_handle;
@@ -183,9 +216,12 @@ class MLListCacheLoader: public QObject, public ListCacheLoader<std::unique_ptr<
 public:
     struct MLOp {
     public:
-        MLOp(MLItemId parentId, QString searchPattern, vlc_ml_sorting_criteria_t sort, bool sort_desc, bool fav_only);
+        MLOp(MLItemId parentId, QString searchPattern, vlc_ml_sorting_criteria_t sort, bool sort_desc, bool fav_only,
+             uint64_t minSize = 0, uint64_t maxSize = 0, time_t modifiedAfter = 0, time_t modifiedBefore = 0,
+             vlc_ml_media_type_t mediaTypeFilter = VLC_ML_MEDIA_TYPE_UNKNOWN);
         inline MLOp(const MLBaseModel& model)
-            : MLOp(model.parentId(), model.searchPattern(), model.getMLSortingCriteria(), model.getSortOrder() == Qt::SortOrder::DescendingOrder, model.getFavoriteOnly())
+            : MLOp(model.parentId(), model.searchPattern(), model.getMLSortingCriteria(), model.getSortOrder() == Qt::SortOrder::DescendingOrder, model.getFavoriteOnly(),
+                   model.sizeFilterMin(), model.sizeFilterMax(), model.dateFilterStart(), model.dateFilterEnd(), model.typeFilterEnum())
         {}
         virtual ~MLOp() = default;
 
@@ -200,6 +236,11 @@ public:
         vlc_ml_sorting_criteria_t m_sort;
         bool m_sortDesc;
         bool m_favoriteOnly;
+        uint64_t m_minSize = 0;
+        uint64_t m_maxSize = 0;
+        time_t m_modifiedAfter = 0;
+        time_t m_modifiedBefore = 0;
+        vlc_ml_media_type_t m_mediaTypeFilter = VLC_ML_MEDIA_TYPE_UNKNOWN;
     };
 
 public:
