@@ -34,12 +34,20 @@ class MLQueryParams
 {
 public:
     MLQueryParams(QByteArray searchPatternUtf8, vlc_ml_sorting_criteria_t sort,
-                  bool desc, size_t index, size_t count)
+                  bool desc, size_t index, size_t count,
+                  uint64_t minSize = 0, uint64_t maxSize = 0,
+                  time_t modifiedAfter = 0, time_t modifiedBefore = 0,
+                  vlc_ml_media_type_t mediaTypeFilter = VLC_ML_MEDIA_TYPE_UNKNOWN)
         : searchPatternUtf8(std::move(searchPatternUtf8))
         , nbResults(count)
         , offset(index)
         , sort(sort)
         , desc(desc)
+        , minSize(minSize)
+        , maxSize(maxSize)
+        , modifiedAfter(modifiedAfter)
+        , modifiedBefore(modifiedBefore)
+        , mediaTypeFilter(mediaTypeFilter)
     {
     }
 
@@ -63,6 +71,11 @@ private:
     uint32_t offset;
     vlc_ml_sorting_criteria_t sort;
     bool desc;
+    uint64_t minSize = 0;
+    uint64_t maxSize = 0;
+    time_t modifiedAfter = 0;
+    time_t modifiedBefore = 0;
+    vlc_ml_media_type_t mediaTypeFilter = VLC_ML_MEDIA_TYPE_UNKNOWN;
 };
 
 #endif
