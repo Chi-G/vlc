@@ -9,7 +9,7 @@ NavigableRow {
     id: root
 
     spacing: VLCStyle.margin_normal
-    enabled: gridListBtn.visible || sortControl.visible || searchBox.visible
+    enabled: gridListBtn.visible || sortControl.visible || searchBox.visible || filterBtn.visible
 
     property SortMenu sortMenu: null
     required property SortCtx sort
@@ -81,7 +81,7 @@ NavigableRow {
     IconToolButton {
         id: filterBtn
 
-        visible: root.search.available
+        visible: true
         enabled: visible
         width: VLCStyle.bannerButton_width
         height: VLCStyle.bannerButton_height

@@ -249,21 +249,13 @@ public:
     {
         m_model.children.emplace_back(qtr("Home"), "home", VLCIcons::home);
 
-        if (m_hasMedialib)
-        {
-            ModelEntry videoEntry{ qtr("Video"), "video", VLCIcons::topbar_video };
-            videoEntry.children.emplace_back(qtr("All"), "all");
-            videoEntry.children.emplace_back(qtr("Playlists"), "playlists");
-            m_model.children.push_back(std::move(videoEntry));
+        ModelEntry videoEntry{ qtr("Video"), "video", VLCIcons::topbar_video };
+        videoEntry.children.emplace_back(qtr("All"), "all");
+        m_model.children.push_back(std::move(videoEntry));
 
-            ModelEntry musicEntry{ qtr("Music"), "music", VLCIcons::topbar_music };
-            musicEntry.children.emplace_back(qtr("Artists"), "artists");
-            musicEntry.children.emplace_back(qtr("Albums"), "albums");
-            musicEntry.children.emplace_back(qtr("Tracks"), "tracks");
-            musicEntry.children.emplace_back(qtr("Genres"), "genres");
-            musicEntry.children.emplace_back(qtr("Playlists"), "playlists");
-            m_model.children.push_back(std::move(musicEntry));
-        }
+        ModelEntry musicEntry{ qtr("Music"), "music", VLCIcons::topbar_music };
+        musicEntry.children.emplace_back(qtr("Tracks"), "tracks");
+        m_model.children.push_back(std::move(musicEntry));
 
         m_model.children.emplace_back(qtr("Browse"), "network", VLCIcons::topbar_network);
 
